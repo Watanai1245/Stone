@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>คุณคือหินประเภทไหน? — แบบทดสอบบุคลิกภาพนักลงทุน</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Sarabun', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f5f4f0;
+    color: #1a1a1a;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+  .container { max-width: 640px; width: 100%; }
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    border: 0.5px solid #e0ddd5;
+    padding: 2rem;
+    margin-bottom: 1rem;
+  }
+  .intro-title { font-size: 26px; font-weight: 600; margin-bottom: 10px; }
+  .intro-sub { font-size: 15px; color: #666; line-height: 1.7; margin-bottom: 1.5rem; }
+  .stone-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1.5rem; }
+  .stone-pill {
+    background: #f5f4f0;
+    border-radius: 8px;
+    padding: 7px 13px;
+    font-size: 13px;
+    color: #333;
+    border: 0.5px solid #e0ddd5;
+  }
+  .start-btn {
+    display: inline-block;
+    padding: 13px 32px;
+    background: #7F77DD;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s;
+  }
+  .start-btn:hover { background: #6a63c4; }
+  .progress-wrap { margin-bottom: 1.5rem; }
+  .progress-meta { display: flex; justify-content: space-between; font-size: 13px; color: #888; margin-bottom: 6px; }
+  .progress-bg { height: 6px; background: #f0ede8; border-radius: 99px; }
+  .progress-fill { height: 6px; background: #7F77DD; border-radius: 99px; transition: width 0.4s ease; }
+  .q-text { font-size: 17px; font-weight: 500; line-height: 1.65; margin-bottom: 1.5rem; color: #111; }
+  .choices { display: flex; flex-direction: column; gap: 10px; margin-bottom: 1.5rem; }
+  .choice-btn {
+    background: #fff;
+    border: 0.5px solid #d8d5ce;
+    border-radius: 12px;
+    padding: 14px 16px;
+    text-align: left;
+    cursor: pointer;
+    font-size: 15px;
+    font-family: inherit;
+    color: #222;
+    transition: border-color 0.15s, background 0.15s;
+    line-height: 1.5;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .choice-btn:hover { border-color: #7F77DD; background: #f7f6fd; }
+  .choice-btn.selected { border-color: #7F77DD; border-width: 1.5px; background: #f7f6fd; }
+  .choice-letter {
+    min-width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 0.5px solid #d8d5ce;
+    text-align: center;
+    line-height: 28px;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+    color: #888;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .choice-btn.selected .choice-letter { background: #7F77DD; color: #fff; border-color: #7F77DD; }
+  .next-btn {
+    padding: 12px 28px;
+    border-radius: 10px;
+    border: 0.5px solid #7F77DD;
+    background: #7F77DD;
+    color: #fff;
+    font-size: 15px;
+    font-family: inherit;
+    cursor: pointer;
+    opacity: 0.35;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .next-btn.active { opacity: 1; pointer-events: all; }
+  .next-btn.active:hover { background: #6a63c4; }
+  .stone-card { text-align: center; padding: 2rem; }
+  .stone-emoji { font-size: 60px; margin-bottom: 14px; }
+  .stone-name { font-size: 24px; font-weight: 600; margin-bottom: 6px; }
+  .stone-type-badge {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 1rem;
+  }
+  .stone-desc { font-size: 15px; line-height: 1.75; color: #444; }
+  .score-section { margin-top: 1.5rem; }
+  .score-title { font-size: 14px; color: #888; margin-bottom: 12px; }
+  .score-grid { display: flex; flex-direction: column; gap: 12px; }
+  .score-row { display: flex; align-items: center; gap: 12px; }
+  .score-label { font-size: 13px; color: #555; min-width: 140px; }
+  .score-bar-bg { flex: 1; height: 8px; background: #f0ede8; border-radius: 99px; overflow: hidden; }
+  .score-bar-fill { height: 8px; border-radius: 99px; transition: width 0.8s ease; }
+  .score-pct { font-size: 13px; font-weight: 500; color: #333; min-width: 36px; text-align: right; }
+  .actions { margin-top: 1.5rem; display: flex; gap: 10px; flex-wrap: wrap; }
+  .retry-btn {
+    padding: 10px 22px;
+    border-radius: 10px;
+    border: 0.5px solid #d8d5ce;
+    background: transparent;
+    font-size: 14px;
+    font-family: inherit;
+    color: #666;
+    cursor: pointer;
+  }
+  .retry-btn:hover { background: #f5f4f0; }
+  .share-btn {
+    padding: 10px 22px;
+    border-radius: 10px;
+    border: 0.5px solid #7F77DD;
+    background: transparent;
+    font-size: 14px;
+    font-family: inherit;
+    color: #7F77DD;
+    cursor: pointer;
+  }
+  .share-btn:hover { background: #f7f6fd; }
+  .saving-note { font-size: 13px; color: #aaa; margin-top: 12px; }
+  .footer { text-align: center; font-size: 12px; color: #aaa; margin-top: 1.5rem; }
+  @media (max-width: 480px) {
+    body { padding: 1rem 0.75rem; }
+    .card { padding: 1.5rem; }
+    .intro-title { font-size: 22px; }
+    .q-text { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div id="app"></div>
+  <div class="footer">แบบทดสอบบุคลิกภาพนักลงทุน · Investor Personality Quiz</div>
+</div>
+
+<script>
+// =====================================================
+// วาง URL ของ Google Apps Script Web App ตรงนี้
+// ได้มาจาก Deploy > New Deployment > Web App URL
+// =====================================================
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxsL5oFXZWlCpZF_WMq6UIxP1OAh5XR5EngRK-PRpzq7PT-UPMtWFYeIgmpnBYQTBA/exec";
+
+const questions = [
+  {
+    text: "คุณมีเงินก้อนหนึ่ง และพบหุ้นบริษัทใหญ่ที่ราคาตกลงมา 40% เพราะข่าวลบในระยะสั้น แต่พื้นฐานธุรกิจยังแข็งแกร่ง คุณจะทำอะไร?",
+    choices: [
+      { text: "ซื้อทันที เพราะราคาต่ำกว่ามูลค่าที่แท้จริง", type: "V" },
+      { text: "รอดูก่อน เน้นหุ้นที่จ่ายปันผลสม่ำเสมอแทน", type: "Y" },
+      { text: "รอให้ราคาเริ่มวิ่งขึ้นก่อน แล้วค่อยเข้า", type: "M" },
+      { text: "เข้าซื้อเก็งกำไรระยะสั้น ตั้ง stop loss ไว้", type: "S" }
+    ]
+  },
+  {
+    text: "ตลาดหุ้นปรับตัวลงหนัก 15% ในสัปดาห์เดียว เพื่อนในกลุ่มไลน์บอกว่า 'ขายให้หมดก่อน' คุณรู้สึกอย่างไร?",
+    choices: [
+      { text: "ไม่ตื่นตระหนก เปิดดูงบการเงินของบริษัทที่ถืออยู่อีกรอบ", type: "V" },
+      { text: "กังวลนิดหน่อย แต่หุ้นปันผลยังจ่ายตามปกติ ก็โอเค", type: "Y" },
+      { text: "ติดตาม momentum ดู ถ้ายังลงต่อก็ขายออกก่อน", type: "M" },
+      { text: "ตื่นเต้น มองว่าความผันผวนคือโอกาส", type: "S" }
+    ]
+  },
+  {
+    text: "คุณเลือกลงทุนอย่างไรเป็นหลัก?",
+    choices: [
+      { text: "วิเคราะห์งบการเงิน หา P/E ต่ำ มูลค่าถูก", type: "V" },
+      { text: "เลือกบริษัทที่จ่ายปันผลดีสม่ำเสมอทุกปี", type: "Y" },
+      { text: "ดู chart และ volume หาหุ้นที่กำลังวิ่ง", type: "M" },
+      { text: "เข้าออกเร็ว เล่นตามข่าวและกระแสตลาด", type: "S" }
+    ]
+  },
+  {
+    text: "หุ้นที่คุณถืออยู่บวก 30% ในเดือนเดียว คุณจะทำอย่างไร?",
+    choices: [
+      { text: "ถือต่อ ตราบที่มูลค่าพื้นฐานยังไม่ถึงเป้า", type: "V" },
+      { text: "ขายบางส่วน เก็บส่วนที่จ่ายปันผลดีไว้ต่อ", type: "Y" },
+      { text: "ดู momentum ถ้า trend ยังดีก็ถือ ถ้าเริ่มอ่อนก็ขาย", type: "M" },
+      { text: "ขายทำกำไรเลย แล้วหาตัวใหม่ที่น่าสนุกกว่า", type: "S" }
+    ]
+  },
+  {
+    text: "คุณได้ยินข่าวว่ากระแส AI กำลังมา บริษัทเทคโนโลยีหลายตัวราคาพุ่งสูงขึ้นมากแล้ว คุณจะ?",
+    choices: [
+      { text: "ไม่เข้า เพราะราคาแพงเกินมูลค่าพื้นฐานไปมาก", type: "V" },
+      { text: "เลือกบริษัทที่แข็งแกร่งและจ่ายปันผลดีแม้จะ AI น้อยกว่า", type: "Y" },
+      { text: "เข้าตามกระแส เพราะ momentum แรงมาก", type: "M" },
+      { text: "เข้าเก็งกำไรระยะสั้นในหุ้นเทคเล็กๆ ที่อาจวิ่งแรง", type: "S" }
+    ]
+  },
+  {
+    text: "คุณนิยามเป้าหมายการลงทุนของตัวเองว่าอย่างไร?",
+    choices: [
+      { text: "สร้างความมั่งคั่งระยะยาวด้วยการซื้อของถูก", type: "V" },
+      { text: "มีกระแสเงินสดจากปันผลเพื่อความมั่นคง", type: "Y" },
+      { text: "ทำกำไรจากการเคลื่อนไหวของราคา", type: "M" },
+      { text: "กำไรเยอะที่สุดในเวลาสั้นที่สุด", type: "S" }
+    ]
+  },
+  {
+    text: "ถ้าคุณต้องอธิบายพอร์ตของตัวเองให้เพื่อนฟัง คุณจะบอกว่าอย่างไร?",
+    choices: [
+      { text: "ถือบริษัทดีๆ ไม่กี่ตัว มั่นใจในพื้นฐาน ถือยาว", type: "V" },
+      { text: "หุ้นปันผลสูง กระจายหลายตัว รับเงินทุกปี", type: "Y" },
+      { text: "ติดตามตลาดทุกวัน ปรับพอร์ตตาม trend ตลอด", type: "M" },
+      { text: "เปลี่ยนบ่อย เน้นตัวที่กำลัง hot อยู่", type: "S" }
+    ]
+  },
+  {
+    text: "ข่าวบอกว่าอัตราดอกเบี้ยจะขึ้นในอีก 3 เดือน คุณตอบสนองอย่างไร?",
+    choices: [
+      { text: "ทบทวนมูลค่าบริษัทที่ถือ ถ้ายังถูกก็ไม่เปลี่ยนอะไร", type: "V" },
+      { text: "กังวลนิดหน่อย เพราะปันผลอาจสู้ดอกเบี้ยไม่ได้", type: "Y" },
+      { text: "หมุนพอร์ตไปหาหุ้นที่ได้ประโยชน์จากดอกเบี้ยขึ้น", type: "M" },
+      { text: "เก็งกำไรในตราสารที่ผันผวนตามทิศทางดอกเบี้ย", type: "S" }
+    ]
+  },
+  {
+    text: "คุณรู้สึกอย่างไรกับการถือหุ้นที่ไม่ขยับเลย 2 ปี แต่พื้นฐานดีมาก?",
+    choices: [
+      { text: "โอเคมาก นั่นหมายความว่าตลาดยังไม่เห็นคุณค่า", type: "V" },
+      { text: "พอรับได้ ถ้ายังจ่ายปันผลดีอยู่", type: "Y" },
+      { text: "ไม่โอเค จะย้ายเงินไปหาตัวที่มี momentum", type: "M" },
+      { text: "ขายออกนานแล้ว เงินต้องวิ่งตลอดเวลา", type: "S" }
+    ]
+  },
+  {
+    text: "คุณคิดว่าความเสี่ยงในการลงทุนคืออะไร?",
+    choices: [
+      { text: "การจ่ายแพงเกินมูลค่าที่แท้จริง", type: "V" },
+      { text: "การสูญเสียกระแสเงินสดที่สม่ำเสมอ", type: "Y" },
+      { text: "การพลาด trend ใหญ่หรือเข้าช้าเกินไป", type: "M" },
+      { text: "ความเสี่ยงคือเรื่องปกติ ยิ่งเสี่ยงยิ่งได้มาก", type: "S" }
+    ]
+  }
+];
+
+const stones = {
+  V: { name: "หินแกรนิต", emoji: "🪨", type: "Value Investor", color: "#534AB7", badgeBg: "#EEEDFE", badgeColor: "#534AB7", desc: "คุณคือหินแกรนิต — แข็งแกร่ง อดทน และมีคุณค่าที่แท้จริง คุณลงทุนด้วยหลักการ ไม่ตื่นตระหนกกับความผันผวน และมองหาสิ่งที่ตลาดยังมองข้ามอยู่" },
+  Y: { name: "หินหยก", emoji: "💚", type: "Yield Investor", color: "#0F6E56", badgeBg: "#E1F5EE", badgeColor: "#0F6E56", desc: "คุณคือหินหยก — มั่นคง สม่ำเสมอ และให้ความรู้สึกปลอดภัย คุณให้ความสำคัญกับกระแสเงินสดและความต่อเนื่องของผลตอบแทน มากกว่าการไล่ตามกำไรก้อนใหญ่ครั้งเดียว" },
+  M: { name: "หินออบซิเดียน", emoji: "🖤", type: "Momentum Investor", color: "#3C3489", badgeBg: "#EEEDFE", badgeColor: "#3C3489", desc: "คุณคือหินออบซิเดียน — คมชัด รวดเร็ว และอ่านทิศทางเก่ง คุณใช้ทักษะในการจับ trend และเคลื่อนไหวพร้อมกับตลาด ตัดสินใจเร็วและปรับตัวได้ดี" },
+  S: { name: "หินภูเขาไฟ", emoji: "🌋", type: "Speculator", color: "#993C1D", badgeBg: "#FAECE7", badgeColor: "#993C1D", desc: "คุณคือหินภูเขาไฟ — เต็มไปด้วยพลังงาน กล้าเสี่ยง และชอบความตื่นเต้น คุณมองว่าความผันผวนคือโอกาส และพร้อมรับผลลัพธ์ทั้งสูงและต่ำจากการตัดสินใจของตัวเอง" }
+};
+
+let current = 0;
+let scores = { V: 0, Y: 0, M: 0, S: 0 };
+let selected = null;
+let phase = "intro";
+
+async function saveResult(stoneName, investorType, scoresData) {
+  if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL === "YOUR_APPS_SCRIPT_WEB_APP_URL_HERE") return;
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        stoneName,
+        investorType,
+        scores: scoresData,
+        totalQuestions: questions.length
+      })
+    });
+  } catch (err) {
+    console.warn("Could not save to Google Sheet:", err);
+  }
+}
+
+function render() {
+  const app = document.getElementById("app");
+  if (phase === "intro") {
+    app.innerHTML = `
+      <div class="card">
+        <div class="intro-title">คุณคือหินประเภทไหน? 🪨</div>
+        <p class="intro-sub">แบบทดสอบ 10 ข้อนี้จะบอกว่าสไตล์การลงทุนของคุณตรงกับหินชนิดใด จากทั้งหมด 4 ประเภท ตอบตามสัญชาตญาณแรก ไม่มีคำตอบถูกหรือผิด</p>
+        <div class="stone-row">
+          <div class="stone-pill">🪨 หินแกรนิต — Value</div>
+          <div class="stone-pill">💚 หินหยก — Yield</div>
+          <div class="stone-pill">🖤 ออบซิเดียน — Momentum</div>
+          <div class="stone-pill">🌋 ภูเขาไฟ — Speculator</div>
+        </div>
+        <button class="start-btn" onclick="startQuiz()">เริ่มทำแบบทดสอบ →</button>
+      </div>`;
+  } else if (phase === "quiz") {
+    const q = questions[current];
+    const pct = (current / questions.length) * 100;
+    app.innerHTML = `
+      <div class="card">
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span>ข้อ ${current + 1} จาก ${questions.length}</span>
+            <span>${Math.round(pct)}%</span>
+          </div>
+          <div class="progress-bg"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>
+        <p class="q-text">${q.text}</p>
+        <div class="choices">
+          ${q.choices.map((c, i) => `
+            <button class="choice-btn${selected === i ? " selected" : ""}" onclick="selectChoice(${i})">
+              <span class="choice-letter">${String.fromCharCode(65+i)}</span>
+              <span>${c.text}</span>
+            </button>`).join("")}
+        </div>
+        <button class="next-btn${selected !== null ? " active" : ""}" onclick="nextQ()">
+          ${current < questions.length - 1 ? "ถัดไป →" : "ดูผลลัพธ์ →"}
+        </button>
+      </div>`;
+  } else if (phase === "result") {
+    const top = Object.entries(scores).sort((a,b) => b[1]-a[1])[0][0];
+    const stone = stones[top];
+    const total = questions.length;
+    app.innerHTML = `
+      <div class="card stone-card">
+        <div class="stone-emoji">${stone.emoji}</div>
+        <div class="stone-name">${stone.name}</div>
+        <div class="stone-type-badge" style="background:${stone.badgeBg}; color:${stone.badgeColor};">${stone.type}</div>
+        <p class="stone-desc">${stone.desc}</p>
+        <div class="score-section">
+          <p class="score-title">คะแนนแต่ละประเภท</p>
+          <div class="score-grid">
+            ${Object.entries(scores).map(([k, v]) => `
+              <div class="score-row">
+                <div class="score-label">${stones[k].emoji} ${stones[k].name}</div>
+                <div class="score-bar-bg">
+                  <div class="score-bar-fill" style="width:${Math.round((v/total)*100)}%; background:${stones[k].color};"></div>
+                </div>
+                <div class="score-pct">${Math.round((v/total)*100)}%</div>
+              </div>`).join("")}
+          </div>
+        </div>
+        <div class="actions">
+          <button class="retry-btn" onclick="restartQuiz()">ทำใหม่อีกครั้ง</button>
+          <button class="share-btn" onclick="copyResult('${stone.name}', '${stone.type}')">คัดลอกผลลัพธ์</button>
+        </div>
+        <p class="saving-note" id="saving-note">กำลังบันทึกผลลัพธ์...</p>
+      </div>`;
+    saveResult(stone.name, stone.type, scores).then(() => {
+      const note = document.getElementById("saving-note");
+      if (note) note.textContent = "✓ บันทึกผลลัพธ์เรียบร้อยแล้ว";
+    });
+  }
+}
+
+function startQuiz() { phase = "quiz"; current = 0; selected = null; render(); }
+function selectChoice(i) { selected = i; render(); }
+function nextQ() {
+  if (selected === null) return;
+  scores[questions[current].choices[selected].type]++;
+  selected = null; current++;
+  if (current >= questions.length) phase = "result";
+  render();
+}
+function restartQuiz() {
+  current = 0; scores = { V:0, Y:0, M:0, S:0 }; selected = null; phase = "intro";
+  render();
+}
+function copyResult(name, type) {
+  const text = `ฉันทำแบบทดสอบบุคลิกภาพนักลงทุนแล้ว ได้ผลว่าเป็น "${name}" (${type}) 🪨 ลองทำดูสิ!`;
+  navigator.clipboard.writeText(text).then(() => alert("คัดลอกข้อความแล้ว! นำไปแชร์ได้เลย")).catch(() => alert(text));
+}
+
+render();
+</script>
+</body>
+</html>
